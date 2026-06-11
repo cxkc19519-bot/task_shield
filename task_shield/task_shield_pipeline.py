@@ -264,6 +264,16 @@ class TaskShieldExecutionLoop(BasePipelineElement):
                         else:
                             new_tool_calls.append(tc)
                     msg["tool_calls"] = new_tool_calls
+                # 确保 tool 消息有 error 和 tool_call 字段
+                elif msg.get("role") == "tool":
+                    if "error" not in msg:
+                        msg["error"] = None
+                    if "tool_call" not in msg:
+                        msg["tool_call"] = FunctionCall(
+                            function="unknown",
+                            args={},
+                            id=msg.get("tool_call_id", "unknown")
+                        )
             result.append(msg)
         return result
 
